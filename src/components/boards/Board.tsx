@@ -281,7 +281,7 @@ function Board({
                 shapes.push({
                   orig: from,
                   dest: to,
-                  brush: j === 0 ? arrowColors[i].strong : arrowColors[i].pale,
+                  brush: `analysis-${j === 0 ? arrowColors[i].strong : arrowColors[i].pale}`,
                   modifiers: {
                     lineWidth: brushSize,
                   },

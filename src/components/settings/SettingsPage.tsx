@@ -67,6 +67,7 @@ import { keyMapAtom } from "@/state/keybinds";
 import FileInput from "../common/FileInput";
 import BoardSelect from "./BoardSelect";
 import ColorControl from "./ColorControl";
+import DrawingColorsSettings from "./DrawingColorsSettings";
 import DimensionToggle from "./DimensionToggle";
 import FontSizeSlider from "./FontSizeSlider";
 import KeybindInput from "./KeybindInput";
@@ -303,6 +304,14 @@ export default function Page() {
         description: t("Settings.EraseDrawablesOnClick.Desc"),
         keywords: ["erase", "drawables", "click", "arrows"],
         render: () => <SettingsSwitch atom={eraseDrawablesOnClickAtom} />,
+      },
+      {
+        id: "drawing-colors",
+        category: "board",
+        title: t("Settings.DrawingColors"),
+        description: t("Settings.DrawingColors.Desc"),
+        keywords: ["drawing", "arrows", "highlights", "color", "hex", "opacity", "ctrl", "alt"],
+        render: () => <DrawingColorsSettings />,
       },
       {
         id: "auto-promote",

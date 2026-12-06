@@ -35,6 +35,7 @@ import {
 } from "@/utils/lichess/explorer";
 import { getWinChance, normalizeScore } from "@/utils/score";
 import { genID, type Tab, tabSchema } from "@/utils/tabs";
+import { DEFAULT_DRAWING_COLORS, type DrawingColorSettings } from "@/utils/drawingColors";
 import { getEnginesDir } from "../utils/directories";
 import type { Session } from "../utils/session";
 import { createAsyncZodStorage, createZodStorage } from "./utils";
@@ -204,6 +205,12 @@ export const rightClickHighlightAtom = atomWithStorage<"circle" | "square">(
     "circle",
 );
 export const snapArrowsAtom = atomWithStorage<boolean>("snap-dests", true);
+export const drawingColorsAtom = atomWithStorage<DrawingColorSettings>(
+    "drawing-colors",
+    DEFAULT_DRAWING_COLORS,
+    undefined,
+    { getOnInit: true },
+);
 export const showArrowsAtom = atomWithStorage<boolean>("show-arrows", true);
 export const showConsecutiveArrowsAtom = atomWithStorage<boolean>("show-consecutive-arrows", false);
 export const showVariationArrowsAtom = atomWithStorage<boolean>("show-variation-arrows", false);

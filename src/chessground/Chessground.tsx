@@ -4,8 +4,15 @@ import type { Config } from "@lichess-org/chessground/config";
 import { Box } from "@mantine/core";
 import { useAtomValue } from "jotai";
 import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { boardImageAtom, is3dAtom, moveMethodAtom, pieceAnimationAtom } from "@/state/atoms";
+import {
+  boardImageAtom,
+  drawingColorsAtom,
+  is3dAtom,
+  moveMethodAtom,
+  pieceAnimationAtom,
+} from "@/state/atoms";
 import { RIGHT_CLICK_BRUSHES } from "@/utils/rightClickHighlight";
+import { createDrawingBrushes, type DrawingColorSettings } from "@/utils/drawingColors";
 import { syncBoardBounds } from "./syncBoardBounds";
 
 const BOARD_COORDINATE_COLORS: Record<string, { white: string; black: string }> = {
@@ -54,13 +61,25 @@ function getBoardCoordinateColors(boardImage: string): {
 
 const PIECE_ANIMATION_MS = { none: 0, fast: 120, normal: 200, slow: 400 };
 
-function syncRightClickBrushColors(element: HTMLElement, api: Api) {
+function syncRightClickBrushColors(element: HTMLElement, colors: DrawingColorSettings) {
   for (const brush of RIGHT_CLICK_BRUSHES) {
-    element.style.setProperty(
-      `--right-click-brush-${brush}`,
-      api.state.drawable.brushes[brush].color,
-    );
+    element.style.setProperty(`--right-click-brush-${brush}`, colors.highlights[brush]);
   }
+  const opacity = Math.max(0, Math.min(100, colors.opacity)) * 0.6;
+  element.style.setProperty("--right-click-highlight-opacity", `${opacity}%`);
+}
+
+function withDrawingBrushes(props: Config, colors: DrawingColorSettings): Config {
+  return {
+    ...props,
+    drawable: {
+      ...props.drawable,
+      brushes: {
+        ...props.drawable?.brushes,
+        ...createDrawingBrushes(colors),
+      },
+    },
+  };
 }
 
 export function pieceAnimation(
@@ -89,6 +108,7 @@ export function Chessground({ ref, ...props }: ChessgroundProps) {
   const moveMethod = useAtomValue(moveMethodAtom);
   const is3d = useAtomValue(is3dAtom);
   const animationSpeed = useAtomValue(pieceAnimationAtom);
+  const drawingColors = useAtomValue(drawingColorsAtom);
 
   useImperativeHandle(
     ref,
@@ -106,11 +126,12 @@ export function Chessground({ ref, ...props }: ChessgroundProps) {
 
   useEffect(() => {
     if (boardRef?.current == null) return;
+    const config = withDrawingBrushes(props, drawingColors);
     if (api) {
       api.set({
-        ...props,
+        ...config,
         events: {
-          ...props.events,
+          ...config.events,
           change: () => {
             if (props.setBoardFen && api) {
               props.setBoardFen(api.getFen());
@@ -120,10 +141,10 @@ export function Chessground({ ref, ...props }: ChessgroundProps) {
       });
     } else {
       const chessgroundApi = NativeChessground(boardRef.current, {
-        ...props,
+        ...config,
         addDimensionsCssVarsTo: boardRef.current,
         events: {
-          ...props.events,
+          ...config.events,
           change: () => {
             if (props.setBoardFen && chessgroundApi) {
               props.setBoardFen(chessgroundApi.getFen());
@@ -141,16 +162,17 @@ export function Chessground({ ref, ...props }: ChessgroundProps) {
         addPieceZIndex: is3d,
         animation: pieceAnimation(animationSpeed, props.animation),
       });
-      syncRightClickBrushColors(boardRef.current, chessgroundApi);
+      syncRightClickBrushColors(boardRef.current, drawingColors);
       setApi(chessgroundApi);
     }
-  }, [api, props, boardRef]);
+  }, [api, props, boardRef, drawingColors]);
 
   useEffect(() => {
+    const config = withDrawingBrushes(props, drawingColors);
     api?.set({
-      ...props,
+      ...config,
       events: {
-        ...props.events,
+        ...config.events,
         change: () => {
           if (props.setBoardFen && api) {
             props.setBoardFen(api.getFen());
@@ -168,8 +190,8 @@ export function Chessground({ ref, ...props }: ChessgroundProps) {
       addPieceZIndex: is3d,
       animation: pieceAnimation(animationSpeed, props.animation),
     });
-    if (api && boardRef.current) syncRightClickBrushColors(boardRef.current, api);
-  }, [api, props, moveMethod, is3d, animationSpeed]);
+    if (api && boardRef.current) syncRightClickBrushColors(boardRef.current, drawingColors);
+  }, [api, props, moveMethod, is3d, animationSpeed, drawingColors]);
 
   const boardImage = useAtomValue(boardImageAtom);
   const boardCoordColors = getBoardCoordinateColors(boardImage);

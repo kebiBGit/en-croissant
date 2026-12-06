@@ -1,0 +1,12 @@
+.pawn.white {background-image:url('/pieces/wood/wp.png')}
+.knight.white {background-image:url('/pieces/wood/wn.png')}
+.bishop.white {background-image:url('/pieces/wood/wb.png')}
+.rook.white {background-image:url('/pieces/wood/wr.png')}
+.queen.white {background-image:url('/pieces/wood/wq.png')}
+.king.white {background-image:url('/pieces/wood/wk.png')}
+.pawn.black {background-image:url('/pieces/wood/bp.png')}
+.knight.black {background-image:url('/pieces/wood/bn.png')}
+.bishop.black {background-image:url('/pieces/wood/bb.png')}
+.rook.black {background-image:url('/pieces/wood/br.png')}
+.queen.black {background-image:url('/pieces/wood/bq.png')}
+.king.black {background-image:url('/pieces/wood/bk.png')}
