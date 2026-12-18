@@ -22,6 +22,7 @@ import { positionFromFen } from "@/utils/chessops";
 import type { Completion, Puzzle } from "@/utils/puzzles";
 import { getNodeAtPath, treeIteratorMainLine } from "@/utils/treeReducer";
 import PromotionModal from "../boards/PromotionModal";
+import { usePendingPromotion } from "../boards/usePendingPromotion";
 import { TreeStateContext } from "../common/TreeStateContext";
 
 function PuzzleBoard({
@@ -81,7 +82,7 @@ function PuzzleBoard({
       ? "black"
       : "white"
     : "white";
-  const [pendingMove, setPendingMove] = useState<NormalMove | null>(null);
+  const [pendingMove, setPendingMove] = usePendingPromotion(currentNode.fen);
 
   const dests = pos ? chessgroundDests(pos) : new Map();
   const turn = pos?.turn || "white";
