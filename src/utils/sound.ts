@@ -21,22 +21,14 @@ function isLinux(): boolean {
 }
 
 let lastTime = 0;
-<<<<<<< HEAD
-// returns the sound type based on moves i.e. check, capture, castles and checkmate
-=======
 type SoundType = "Move" | "Capture" | "Check" | "Castles" | "Checkmate";
 
->>>>>>> master
 export function getSoundType(
     capture: boolean,
     check: boolean,
     castles = false,
     checkmate = false,
-<<<<<<< HEAD
-): string {
-=======
 ): SoundType {
->>>>>>> master
     if (checkmate) {
         return "Checkmate";
     }
@@ -51,8 +43,6 @@ export function getSoundType(
     }
     return "Move";
 }
-<<<<<<< HEAD
-=======
 
 export function getSoundTypes(type: SoundType, capture = false): SoundType[] {
     const fallback = capture ? "Capture" : "Move";
@@ -67,7 +57,6 @@ export function getSoundTypes(type: SoundType, capture = false): SoundType[] {
             return [type];
     }
 }
->>>>>>> master
 
 async function getSoundServerPort(): Promise<number> {
     if (soundServerPort !== null) {
@@ -94,11 +83,7 @@ export function playSound(capture: boolean, check: boolean, castles = false, che
     const volume = store.get(soundVolumeAtom);
 
     const type = getSoundType(capture, check, castles, checkmate);
-<<<<<<< HEAD
-    const fallbackType = type === "Checkmate" ? "Check" : type === "Castles" ? "Move" : null;
-=======
     const soundTypes = getSoundTypes(type, capture);
->>>>>>> master
 
     const cacheKey = `${collection}/${soundTypes.join("/")}`;
 
@@ -109,23 +94,14 @@ export function playSound(capture: boolean, check: boolean, castles = false, che
             return;
         }
 
-<<<<<<< HEAD
-    const playWithUrl = (url: string, fallbackUrl?: string) => {
-=======
->>>>>>> master
         const player = audioPool[poolIndex];
         poolIndex = (poolIndex + 1) % POOL_SIZE;
 
         player.src = url;
         player.volume = volume;
         player.play().catch((error) => {
-<<<<<<< HEAD
-            if (fallbackUrl) {
-                playWithUrl(fallbackUrl);
-=======
             if (fallbackUrls.length > 0) {
                 playWithUrls(fallbackUrls);
->>>>>>> master
             } else {
                 console.error("Audio playback error:", error);
             }
@@ -135,57 +111,20 @@ export function playSound(capture: boolean, check: boolean, castles = false, che
     if (isLinux()) {
         getSoundServerPort()
             .then((port) => {
-<<<<<<< HEAD
-                const url = `http://127.0.0.1:${port}/${collection}/${type}.mp3`;
-                const fallbackUrl = fallbackType
-                    ? `http://127.0.0.1:${port}/${collection}/${fallbackType}.mp3`
-                    : undefined;
-                playWithUrl(url, fallbackUrl);
-=======
                 const urls = soundTypes.map(
                     (soundType) => `http://127.0.0.1:${port}/${collection}/${soundType}.mp3`,
                 );
                 playWithUrls(urls);
->>>>>>> master
             })
             .catch((error) => {
                 console.error("Failed to load sound server:", error);
             });
     } else {
-<<<<<<< HEAD
-        const path = `sound/${collection}/${type}.mp3`;
-        const fallbackPath = fallbackType ? `sound/${collection}/${fallbackType}.mp3` : undefined;
-
-=======
->>>>>>> master
         if (soundUrlCache.has(cacheKey)) {
             playWithUrls(soundUrlCache.get(cacheKey)!);
             return;
         }
 
-<<<<<<< HEAD
-                if (fallbackPath) {
-                    resolveResource(fallbackPath)
-                        .then((fallbackFilePath) =>
-                            playWithUrl(assetUrl, convertFileSrc(fallbackFilePath)),
-                        )
-                        .catch(() => playWithUrl(assetUrl));
-                } else {
-                    playWithUrl(assetUrl);
-                }
-            })
-            .catch((error) => {
-                if (fallbackPath) {
-                    resolveResource(fallbackPath)
-                        .then((filePath) => playWithUrl(convertFileSrc(filePath)))
-                        .catch((error) =>
-                            console.error("Failed to resolve sound resource:", error),
-                        );
-                } else {
-                    console.error("Failed to resolve sound resource:", error);
-                }
-            });
-=======
         const resolveSoundUrls = async () => {
             const urls: string[] = [];
             let lastError: unknown;
@@ -208,6 +147,5 @@ export function playSound(capture: boolean, check: boolean, castles = false, che
             playWithUrls(urls);
         };
         void resolveSoundUrls();
->>>>>>> master
     }
 }
